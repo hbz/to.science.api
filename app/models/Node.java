@@ -1104,7 +1104,7 @@ public class Node implements java.io.Serializable {
 	 */
 	public boolean hasUrnInMetadata() {
 		return RdfUtils.hasTriple(pid, "http://purl.org/lobid/lv#urn",
-				getMetadata2()) || hasUrn();
+				getMetadata2());
 	}
 
 	/**
