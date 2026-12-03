@@ -157,12 +157,37 @@ public class Heritrix {
 			Charset charset = StandardCharsets.UTF_8;
 			String content = new String(Files.readAllBytes(path), charset);
 			content = content.replaceAll("\\$\\{OPERATOR_URL\\}",
-					"https://www.edoweb-rlp.de");
+					"https://toscience.hbz-nrw.de/crawler");
 			content = content.replaceAll("\\$\\{JOBNAME\\}", conf.getName());
 			content = content.replaceAll("\\$\\{ROBOTSPOLICY\\}",
 					conf.getRobotsPolicy().toString());
 			content = content.replaceAll("\\$\\{DESCRIPTION\\}",
-					"Edoweb crawl of" + conf.getUrl());
+					"Edoweb crawl of " + conf.getUrl());
+			String agentIdRaw = Gatherconf.agentTable.get(conf.getAgentIdSelection());
+			/*
+			 * in der crawler-beans.cxml muss die Schablone für den Betreiber-Kontakt
+			 * verwendet werden. Diese wird von Heritrix dann wieder durch die obige
+			 * OPERATOR_URL ersetzt.
+			 */
+			String agentIdHeritrix = agentIdRaw.replaceAll(
+					"https://toscience.hbz-nrw.de/crawler", "@OPERATOR_CONTACT_URL@");
+			content = content.replaceAll("\\$\\{USERAGENT\\}",
+					agentIdHeritrix.replaceAll("%20", " "));
+			int level = conf.getDeepness();
+			if (level <= 0) {
+				level = 20; // Heritrix standard value
+			}
+			content =
+					content.replaceAll("\\$\\{MAXPATHDEPTH\\}", Integer.toString(level));
+			int waitSec = conf.getWaitSecBtRequests();
+			if (waitSec <= 0) {
+				waitSec = 3; // Heritrix standard value
+			}
+			/*
+			 * number of milliseconds heritrix waits between two requests
+			 */
+			content = content.replaceAll("\\$\\{MINDELAYMS\\}",
+					Integer.toString(waitSec * 1000));
 			content = content.replaceAll("\\$\\{URL\\}", conf.getUrl());
 			url_no_https = conf.getUrl().replaceAll("^http://|https://", "");
 			content = content.replaceAll("\\$\\{URL_NO_WWW\\}",
@@ -190,7 +215,6 @@ public class Heritrix {
 
 			return dir;
 		} catch (Exception e) {
-
 			throw new RuntimeException(e);
 		}
 	}
